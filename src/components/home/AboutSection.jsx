@@ -120,7 +120,8 @@ const AboutSection = () => {
             </motion.div>
 
             {/* Floating Right Card: Call for consultation */}
-            <motion.div 
+            {/*
+            <motion.div
               variants={scaleUpVariants}
               className="absolute -top-6 sm:top-auto sm:-bottom-8 lg:-bottom-10 left-30 sm:left-auto right-2 sm:right-0 lg:-right-4 bg-[#e63946] text-white rounded-2xl p-3 sm:p-6 flex items-center gap-3 sm:gap-4 shadow-xl z-10"
             >
@@ -132,6 +133,7 @@ const AboutSection = () => {
                 <p className="text-[15px] sm:text-[20px] font-bold leading-tight whitespace-nowrap">+01 567 114 3312</p>
               </div>
             </motion.div>
+            */}
           </motion.div>
 
           {/* Right Side: Content */}
@@ -185,6 +187,7 @@ const AboutSection = () => {
                 Learn More <ArrowUpRight size={16} className="ml-2" />
               </Link>
               
+              {/*
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-[#e63946] text-white flex items-center justify-center shadow-md">
                   <FaPhoneAlt size={16} />
@@ -194,6 +197,7 @@ const AboutSection = () => {
                   <p className="text-[14px] font-medium text-gray-500">+01 546 378 333</p>
                 </div>
               </div>
+              */}
             </motion.div>
 
           </motion.div>
