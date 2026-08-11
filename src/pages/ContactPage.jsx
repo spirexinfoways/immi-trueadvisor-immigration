@@ -1,9 +1,74 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import heroimg from '../assets/about.jpg';
+import { EMAIL, CONTACT_ENDPOINT } from '../data/site';
+
+const EMPTY_FORM = { firstName: '', lastName: '', email: '', subject: '', message: '', company: '' };
 
 const ContactPage = () => {
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [status, setStatus] = useState('idle'); // idle | sending | success | error
+  const [feedback, setFeedback] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setFieldErrors((prev) => (prev[name] ? { ...prev, [name]: undefined } : prev));
+  };
+
+  const validate = () => {
+    const errors = {};
+    if (!form.firstName.trim()) errors.firstName = 'First name is required.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) errors.email = 'Enter a valid email address.';
+    if (!form.message.trim()) errors.message = 'Please tell us how we can help.';
+    return errors;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (status === 'sending') return;
+
+    const errors = validate();
+    if (Object.keys(errors).length) {
+      setFieldErrors(errors);
+      setStatus('error');
+      setFeedback('Please correct the highlighted fields.');
+      return;
+    }
+
+    setStatus('sending');
+    setFeedback('');
+    setFieldErrors({});
+
+    try {
+      const res = await fetch(CONTACT_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, type: 'contact' }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.ok) {
+        setFieldErrors(data.errors || {});
+        throw new Error(data.error || 'Something went wrong. Please try again.');
+      }
+
+      setForm(EMPTY_FORM);
+      setStatus('success');
+      setFeedback('Thank you! Your message has been sent — our team will get back to you shortly.');
+    } catch (err) {
+      setStatus('error');
+      setFeedback(err.message || `Something went wrong. Please email us at ${EMAIL}.`);
+    }
+  };
+
+  const inputClass = (field) =>
+    `w-full px-5 py-4 rounded-xl border focus:ring-2 focus:ring-red-600 focus:border-transparent outline-none transition bg-gray-50/50 ${
+      fieldErrors[field] ? 'border-red-500' : 'border-gray-200'
+    }`;
+
   return (
     <div className="relative bg-[#0a1e5e]">
       {/* Hero Section */}
@@ -93,7 +158,9 @@ const ContactPage = () => {
                   </div>
                   <div className="pt-1">
                     <h4 className="text-xl font-bold text-[#0a1e5e] mb-2">Email Address</h4>
-                    <p className="text-[15px] md:text-[16px] text-gray-600 leading-relaxed">info@immitrueadvisor.com<br/>support@immitrueadvisor.com</p>
+                    <p className="text-[15px] md:text-[16px] text-gray-600 leading-relaxed">
+                      <a href={`mailto:${EMAIL}`} className="hover:text-red-600 transition-colors">{EMAIL}</a>
+                    </p>
                   </div>
                 </div>
                 
@@ -118,32 +185,113 @@ const ContactPage = () => {
               className="bg-white rounded-[2rem] shadow-[0_8px_40px_rgba(0,0,0,0.08)] border border-gray-100 p-8 md:p-12"
             >
               <h3 className="text-2xl md:text-3xl font-bold text-[#0a1e5e] mb-8">Send us a Message</h3>
-              <form className="space-y-6">
+              <form className="space-y-6" onSubmit={handleSubmit} noValidate>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-bold text-[#0a1e5e] mb-2">First Name</label>
-                    <input type="text" className="w-full px-5 py-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-red-600 focus:border-transparent outline-none transition bg-gray-50/50" placeholder="John" />
+                    <label htmlFor="firstName" className="block text-sm font-bold text-[#0a1e5e] mb-2">First Name</label>
+                    <input
+                      id="firstName"
+                      name="firstName"
+                      type="text"
+                      value={form.firstName}
+                      onChange={handleChange}
+                      autoComplete="given-name"
+                      className={inputClass('firstName')}
+                      placeholder="John"
+                    />
+                    {fieldErrors.firstName && <p className="mt-2 text-sm text-red-600">{fieldErrors.firstName}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-[#0a1e5e] mb-2">Last Name</label>
-                    <input type="text" className="w-full px-5 py-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-red-600 focus:border-transparent outline-none transition bg-gray-50/50" placeholder="Doe" />
+                    <label htmlFor="lastName" className="block text-sm font-bold text-[#0a1e5e] mb-2">Last Name</label>
+                    <input
+                      id="lastName"
+                      name="lastName"
+                      type="text"
+                      value={form.lastName}
+                      onChange={handleChange}
+                      autoComplete="family-name"
+                      className={inputClass('lastName')}
+                      placeholder="Doe"
+                    />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-[#0a1e5e] mb-2">Email Address</label>
-                  <input type="email" className="w-full px-5 py-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-red-600 focus:border-transparent outline-none transition bg-gray-50/50" placeholder="john@example.com" />
+                  <label htmlFor="email" className="block text-sm font-bold text-[#0a1e5e] mb-2">Email Address</label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    autoComplete="email"
+                    className={inputClass('email')}
+                    placeholder="john@example.com"
+                  />
+                  {fieldErrors.email && <p className="mt-2 text-sm text-red-600">{fieldErrors.email}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-[#0a1e5e] mb-2">Subject</label>
-                  <input type="text" className="w-full px-5 py-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-red-600 focus:border-transparent outline-none transition bg-gray-50/50" placeholder="How can we help?" />
+                  <label htmlFor="subject" className="block text-sm font-bold text-[#0a1e5e] mb-2">Subject</label>
+                  <input
+                    id="subject"
+                    name="subject"
+                    type="text"
+                    value={form.subject}
+                    onChange={handleChange}
+                    className={inputClass('subject')}
+                    placeholder="How can we help?"
+                  />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-[#0a1e5e] mb-2">Message</label>
-                  <textarea rows="4" className="w-full px-5 py-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-red-600 focus:border-transparent outline-none transition bg-gray-50/50 resize-none" placeholder="Your message here..."></textarea>
+                  <label htmlFor="message" className="block text-sm font-bold text-[#0a1e5e] mb-2">Message</label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows="4"
+                    value={form.message}
+                    onChange={handleChange}
+                    className={`${inputClass('message')} resize-none`}
+                    placeholder="Your message here..."
+                  ></textarea>
+                  {fieldErrors.message && <p className="mt-2 text-sm text-red-600">{fieldErrors.message}</p>}
                 </div>
-                <button type="button" className="w-full bg-red-600 hover:bg-red-700 text-white font-bold text-lg py-4 rounded-xl transition shadow-md hover:shadow-lg mt-4">
-                  Send Message
+
+                {/* Honeypot — hidden from real visitors, filled in by bots */}
+                <input
+                  type="text"
+                  name="company"
+                  value={form.company}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
+
+                <button
+                  type="submit"
+                  disabled={status === 'sending'}
+                  className="w-full bg-red-600 hover:bg-red-700 disabled:bg-red-400 disabled:cursor-not-allowed text-white font-bold text-lg py-4 rounded-xl transition shadow-md hover:shadow-lg mt-4 flex items-center justify-center gap-2"
+                >
+                  {status === 'sending' && <Loader2 size={20} className="animate-spin" />}
+                  {status === 'sending' ? 'Sending...' : 'Send Message'}
                 </button>
+
+                {feedback && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className={`flex items-start gap-3 rounded-xl p-4 text-[15px] ${
+                      status === 'success'
+                        ? 'bg-green-50 text-green-800 border border-green-200'
+                        : 'bg-red-50 text-red-700 border border-red-200'
+                    }`}
+                  >
+                    {status === 'success'
+                      ? <CheckCircle2 size={20} className="flex-shrink-0 mt-0.5" />
+                      : <AlertCircle size={20} className="flex-shrink-0 mt-0.5" />}
+                    <span>{feedback}</span>
+                  </div>
+                )}
               </form>
             </motion.div>
           </div>

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { FaLinkedinIn, FaInstagram, FaTwitter } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
-import { nav as siteNav } from '../../data/site';
+import { nav as siteNav, EMAIL, CONTACT_ENDPOINT } from '../../data/site';
 
 const Footer = () => {
   const customNav = [
@@ -9,6 +9,49 @@ const Footer = () => {
     ...siteNav,
     { label: 'Contact Us', slug: '/contact' }
   ];
+
+  const [email, setEmail] = useState('');
+  const [agreed, setAgreed] = useState(false);
+  const [status, setStatus] = useState('idle'); // idle | sending | success | error
+  const [feedback, setFeedback] = useState('');
+
+  const handleSubscribe = async (e) => {
+    e.preventDefault();
+    if (status === 'sending') return;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
+      setStatus('error');
+      setFeedback('Please enter a valid email address.');
+      return;
+    }
+    if (!agreed) {
+      setStatus('error');
+      setFeedback('Please agree to the privacy statement first.');
+      return;
+    }
+
+    setStatus('sending');
+    setFeedback('');
+
+    try {
+      const res = await fetch(CONTACT_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), type: 'newsletter' }),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Subscription failed. Please try again.');
+
+      setEmail('');
+      setAgreed(false);
+      setStatus('success');
+      setFeedback('Thanks for subscribing — we will be in touch.');
+    } catch (err) {
+      setStatus('error');
+      setFeedback(err.message || `Something went wrong. Please email us at ${EMAIL}.`);
+    }
+  };
 
   return (
     <footer className="bg-[#0a1e5e] text-white pt-20 pb-8 mt-10">
@@ -25,22 +68,47 @@ const Footer = () => {
               <div className="w-1.5 h-1.5 bg-red-500 rounded-full"></div>
               <span>Email address</span>
             </div>
-            <div className="relative max-w-md mb-6">
-              <input 
-                type="email" 
-                placeholder="name@example.com"
-                className="w-full bg-white text-gray-900 rounded-full py-3 sm:py-4 pl-4 sm:pl-6 pr-24 sm:pr-32 focus:outline-none focus:ring-2 focus:ring-red-500 shadow-lg text-sm sm:text-base"
-              />
-              <button className="absolute right-1.5 top-1.5 bottom-1.5 bg-[#0a1e5e] hover:bg-black text-white rounded-full px-5 sm:px-8 text-sm sm:text-base font-semibold transition-colors">
-                Send
-              </button>
-            </div>
-            <div className="flex items-center space-x-3 text-sm text-gray-400">
-              <input type="checkbox" id="privacy" className="rounded bg-white/10 border-white/20 text-red-500 focus:ring-red-500 w-4 h-4 cursor-pointer" />
-              <label htmlFor="privacy" className="cursor-pointer select-none">
-                I agree to the <Link to="/privacy" className="underline hover:text-white transition-colors">privacy statement</Link>
-              </label>
-            </div>
+            <form onSubmit={handleSubscribe} noValidate>
+              <div className="relative max-w-md mb-6">
+                <input
+                  type="email"
+                  name="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  placeholder="name@example.com"
+                  className="w-full bg-white text-gray-900 rounded-full py-3 sm:py-4 pl-4 sm:pl-6 pr-24 sm:pr-32 focus:outline-none focus:ring-2 focus:ring-red-500 shadow-lg text-sm sm:text-base"
+                />
+                <button
+                  type="submit"
+                  disabled={status === 'sending'}
+                  className="absolute right-1.5 top-1.5 bottom-1.5 bg-[#0a1e5e] hover:bg-black disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-full px-5 sm:px-8 text-sm sm:text-base font-semibold transition-colors"
+                >
+                  {status === 'sending' ? 'Sending...' : 'Send'}
+                </button>
+              </div>
+              <div className="flex items-center space-x-3 text-sm text-gray-400">
+                <input
+                  type="checkbox"
+                  id="privacy"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  className="rounded bg-white/10 border-white/20 text-red-500 focus:ring-red-500 w-4 h-4 cursor-pointer"
+                />
+                <label htmlFor="privacy" className="cursor-pointer select-none">
+                  I agree to the <Link to="/privacy" className="underline hover:text-white transition-colors">privacy statement</Link>
+                </label>
+              </div>
+              {feedback && (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className={`mt-4 text-sm ${status === 'success' ? 'text-green-400' : 'text-red-400'}`}
+                >
+                  {feedback}
+                </p>
+              )}
+            </form>
           </div>
           
           {/* Right: Big Logo */}
@@ -141,7 +209,7 @@ const Footer = () => {
           <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6">
             <div className="flex items-center space-x-2">
               <div className="w-1.5 h-1.5 bg-red-500 rounded-full"></div>
-              <a href="mailto:info@immitrueadvisor.com" className="hover:text-white transition-colors font-medium">info@immitrueadvisor.com</a>
+              <a href={`mailto:${EMAIL}`} className="hover:text-white transition-colors font-medium">{EMAIL}</a>
             </div>
             <span className="hidden sm:block text-white/20">|</span>
             <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
