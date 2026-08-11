@@ -25,18 +25,40 @@ address in `Reply-To` — hitting Reply in the inbox replies straight to the enq
 Copy `.env.example` to `.env.local` for local dev, and add the same keys under
 **Vercel → Project → Settings → Environment Variables** for Preview and Production.
 
-| Variable | Required | Notes |
+| Variable | Required | Value |
 | --- | --- | --- |
-| `SMTP_HOST` | yes | e.g. `smtp.gmail.com`, `smtp.zoho.com`, `mail.yourdomain.com` |
-| `SMTP_PORT` | no | Defaults to `587` |
+| `SMTP_HOST` | yes | `smtp.zoho.com` — see data centre note below |
+| `SMTP_PORT` | no | `465` (implicit SSL) or `587` (STARTTLS). Defaults to `587` |
 | `SMTP_SECURE` | no | Auto-detects: `true` for port 465, `false` otherwise |
-| `SMTP_USER` | yes | Usually `info@immitrueadvisorimmigration.com` |
-| `SMTP_PASS` | yes | Mailbox password, or an **App Password** for Google/Microsoft |
+| `SMTP_USER` | yes | `info@immitrueadvisorimmigration.com` (full address, not a username) |
+| `SMTP_PASS` | yes | Zoho **application-specific password** — see below |
 | `CONTACT_TO` | no | Where enquiries land. Defaults to `info@immitrueadvisorimmigration.com` |
 | `CONTACT_FROM` | no | Envelope sender. Defaults to `SMTP_USER` |
 
-> If your mailbox is on Google Workspace or Microsoft 365 with 2FA enabled, a normal
-> password will be rejected — generate an **App Password** and use that as `SMTP_PASS`.
+### Zoho Mail specifics
+
+The mailbox is hosted on Zoho Mail. Three things commonly go wrong:
+
+1. **Match the data centre.** Zoho runs regional data centres and each has its own SMTP
+   host. Check which one you sign in at and use the matching host — the wrong one
+   rejects perfectly valid credentials:
+
+   | Region | Sign-in | SMTP host |
+   | --- | --- | --- |
+   | US | mail.zoho.com | `smtp.zoho.com` |
+   | Canada | mail.zoho.ca | `smtp.zoho.ca` |
+   | Europe | mail.zoho.eu | `smtp.zoho.eu` |
+   | India | mail.zoho.in | `smtp.zoho.in` |
+   | Australia | mail.zoho.com.au | `smtp.zoho.com.au` |
+
+2. **Use an app password, not the account password.** With two-factor auth on, Zoho
+   rejects the normal password over SMTP. Generate one under
+   *Zoho Mail → My Account → Security → App Passwords* and use it as `SMTP_PASS`.
+
+3. **SMTP access needs a paid plan.** Zoho's free plan restricts external
+   IMAP/POP/SMTP access, so authentication fails regardless of credentials. Confirm
+   the account is on a paid plan (Mail Lite or higher) and that IMAP/SMTP access is
+   enabled in the mail settings.
 
 Never commit real credentials: `.env` and `.env.*` are gitignored (except `.env.example`).
 
