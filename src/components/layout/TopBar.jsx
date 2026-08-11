@@ -1,6 +1,7 @@
 import React from 'react';
 import { Mail, MapPin } from 'lucide-react';
 import { FaFacebook, FaInstagram, FaTwitter, FaLinkedin, FaYoutube } from 'react-icons/fa';
+import { EMAIL } from '../../data/site';
 
 const TopBar = () => {
   return (
@@ -8,10 +9,10 @@ const TopBar = () => {
       
       {/* ===================== DESKTOP LAYOUT ===================== */}
       <div className="hidden md:flex justify-between items-center w-full">
-        <div className="flex items-center space-x-2 hover:text-white transition-colors cursor-pointer">
+        <a href={`mailto:${EMAIL}`} className="flex items-center space-x-2 hover:text-white transition-colors cursor-pointer">
           <Mail size={16} className="text-red-500" />
-          <span>info@immitrueadvisor.com</span>
-        </div>
+          <span>{EMAIL}</span>
+        </a>
         <div className="flex items-center space-x-2 hover:text-white transition-colors cursor-pointer">
           <MapPin size={16} className="text-red-500" />
           <span>Canada, USA</span>
@@ -41,10 +42,10 @@ const TopBar = () => {
 
         {/* Row 1: Contact details spaced perfectly */}
         <div className="flex justify-between items-center px-2">
-          <div className="flex items-center space-x-1.5 hover:text-white transition-colors">
+          <a href={`mailto:${EMAIL}`} className="flex items-center space-x-1.5 hover:text-white transition-colors">
             <Mail size={13} className="text-red-400" />
-            <span className="font-medium tracking-wide">info@immitrueadvisor.com</span>
-          </div>
+            <span className="font-medium tracking-wide truncate max-w-[190px]">{EMAIL}</span>
+          </a>
           <div className="flex items-center space-x-1.5 hover:text-white transition-colors">
             <MapPin size={13} className="text-red-400" />
             <span className="truncate max-w-[130px] font-medium tracking-wide">Canada, USA</span>

@@ -1,7 +1,10 @@
 export const COMPANY = 'Immi True Advisors Immigration'
 export const PHONE = '+1 (555) 010-2040'
-export const EMAIL = 'info@immitrueadvisors.example'
+export const EMAIL = 'info@immitrueadvisorimmigration.com'
 export const ADDRESS = '100 Advisor Way, Suite 500, Toronto, ON'
+
+// Serverless endpoint that relays contact / newsletter submissions to EMAIL.
+export const CONTACT_ENDPOINT = '/api/contact'
 
 
 // Main navigation: recursive tree of { label, slug, children? }
